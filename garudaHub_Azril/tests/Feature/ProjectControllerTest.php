@@ -62,7 +62,7 @@ class ProjectControllerTest extends TestCase
             'batas_lelang' => now()->addDays(7)->toDateString(),
         ]);
 
-        $response->assertRedirect(route('projects.index'));
+        $response->assertRedirect(route('dashboard'));
         $this->assertDatabaseHas('projects', [
             'judul' => 'Aplikasi Kasir Kampus',
             'status' => 'open',

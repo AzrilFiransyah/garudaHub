@@ -3,19 +3,23 @@
 @section('title', 'Pasang Proyek')
 
 @section('content')
-    <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-            <h1 style="margin: 0;">Pasang Proyek Baru</h1>
-            <a href="{{ route('projects.index') }}" class="btn btn-sec">Kembali</a>
+    <div class="mx-auto max-w-3xl rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+
+        <div class="mb-1 flex flex-wrap items-center justify-between gap-3">
+            <h1 class="text-2xl font-semibold text-slate-900">Pasang Proyek Baru</h1>
+            <a href="{{ route('projects.index') }}"
+               class="rounded-lg bg-slate-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-slate-700">
+                Kembali
+            </a>
         </div>
-        <p class="muted" style="margin-top: 0;">
+        <p class="mb-6 text-sm text-slate-500">
             Isi detail proyek yang ingin dilelang kepada developer Garuda-Hub.
         </p>
 
         @if ($errors->any())
-            <div class="flash flash-error">
-                <strong>Terjadi kesalahan input:</strong>
-                <ul style="margin: 6px 0 0; padding-left: 18px;">
+            <div class="mb-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700" role="alert">
+                <strong class="font-semibold">Terjadi kesalahan input:</strong>
+                <ul class="mt-1.5 list-disc space-y-1 pl-5">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
@@ -23,11 +27,11 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('projects.store') }}">
+        <form method="POST" action="{{ route('projects.store') }}" class="space-y-5">
             @csrf
 
             <div>
-                <label for="judul">Judul Proyek</label>
+                <label for="judul" class="mb-1.5 block text-sm font-medium text-slate-700">Judul Proyek</label>
                 <input
                     id="judul"
                     type="text"
@@ -36,15 +40,21 @@
                     maxlength="200"
                     placeholder="Contoh: Sistem Informasi Manajemen UMKM"
                     required
+                    class="block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 transition focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                 >
                 @error('judul')
-                    <div class="error-text">{{ $message }}</div>
+                    <p class="mt-1.5 text-sm text-rose-600">{{ $message }}</p>
                 @enderror
             </div>
 
             <div>
-                <label for="kategori_id">Kategori Proyek</label>
-                <select id="kategori_id" name="kategori_id" required>
+                <label for="kategori_id" class="mb-1.5 block text-sm font-medium text-slate-700">Kategori Proyek</label>
+                <select
+                    id="kategori_id"
+                    name="kategori_id"
+                    required
+                    class="block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 transition focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                >
                     <option value="">-- Pilih Kategori --</option>
                     @foreach ($kategories as $kategori)
                         <option value="{{ $kategori->id }}" @selected(old('kategori_id') == $kategori->id)>
@@ -53,27 +63,29 @@
                     @endforeach
                 </select>
                 @error('kategori_id')
-                    <div class="error-text">{{ $message }}</div>
+                    <p class="mt-1.5 text-sm text-rose-600">{{ $message }}</p>
                 @enderror
             </div>
 
             <div>
-                <label for="deskripsi">Deskripsi Proyek</label>
+                <label for="deskripsi" class="mb-1.5 block text-sm font-medium text-slate-700">Deskripsi Proyek</label>
                 <textarea
                     id="deskripsi"
                     name="deskripsi"
+                    rows="6"
                     maxlength="5000"
                     placeholder="Jelaskan kebutuhan, fitur utama, dan ekspektasi proyek..."
                     required
+                    class="block min-h-120px w-full resize-y rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 transition focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                 >{{ old('deskripsi') }}</textarea>
                 @error('deskripsi')
-                    <div class="error-text">{{ $message }}</div>
+                    <p class="mt-1.5 text-sm text-rose-600">{{ $message }}</p>
                 @enderror
             </div>
 
-            <div class="row">
+            <div class="grid gap-5 sm:grid-cols-3">
                 <div>
-                    <label for="budget_min">Budget Minimum (Rp)</label>
+                    <label for="budget_min" class="mb-1.5 block text-sm font-medium text-slate-700">Budget Minimum (Rp)</label>
                     <input
                         id="budget_min"
                         type="number"
@@ -81,14 +93,15 @@
                         value="{{ old('budget_min', 0) }}"
                         min="0"
                         required
+                        class="block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 transition focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                     >
                     @error('budget_min')
-                        <div class="error-text">{{ $message }}</div>
+                        <p class="mt-1.5 text-sm text-rose-600">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div>
-                    <label for="budget_max">Budget Maksimum (Rp)</label>
+                    <label for="budget_max" class="mb-1.5 block text-sm font-medium text-slate-700">Budget Maksimum (Rp)</label>
                     <input
                         id="budget_max"
                         type="number"
@@ -96,14 +109,15 @@
                         value="{{ old('budget_max') }}"
                         min="0"
                         required
+                        class="block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 transition focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                     >
                     @error('budget_max')
-                        <div class="error-text">{{ $message }}</div>
+                        <p class="mt-1.5 text-sm text-rose-600">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div>
-                    <label for="batas_lelang">Batas Lelang</label>
+                    <label for="batas_lelang" class="mb-1.5 block text-sm font-medium text-slate-700">Batas Lelang</label>
                     <input
                         id="batas_lelang"
                         type="date"
@@ -111,16 +125,25 @@
                         value="{{ old('batas_lelang') }}"
                         min="{{ date('Y-m-d') }}"
                         required
+                        class="block w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 transition focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                     >
                     @error('batas_lelang')
-                        <div class="error-text">{{ $message }}</div>
+                        <p class="mt-1.5 text-sm text-rose-600">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
 
-            <div style="margin-top: 20px; display: flex; gap: 10px;">
-                <button type="submit">Pasang Proyek</button>
-                <a href="{{ route('projects.index') }}" class="btn btn-sec">Batal</a>
+            <div class="flex flex-wrap gap-2.5 pt-2">
+                <button
+                    type="submit"
+                    class="rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-2"
+                >
+                    Pasang Proyek
+                </button>
+                <a href="{{ route('projects.index') }}"
+                   class="rounded-lg bg-slate-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-slate-700">
+                    Batal
+                </a>
             </div>
         </form>
     </div>

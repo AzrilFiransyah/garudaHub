@@ -33,9 +33,18 @@ class AuthController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
+            $user = $request->user();
+            $user->loadMissing('role');
+
+            if ($user->role?->nama_role === 'admin') {
+                return redirect()
+                    ->route('admin.index')
+                    ->with('success', 'Selamat datang kembali, ' . $user->nama . '!');
+            }
+
             return redirect()
-                ->intended(route('projects.index'))
-                ->with('success', 'Selamat datang kembali, ' . Auth::user()->nama . '!');
+                ->intended(route('dashboard'))
+                ->with('success', 'Selamat datang kembali, ' . $user->nama . '!');
         }
 
         return back()
@@ -69,7 +78,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:100'],
             'email' => ['required', 'string', 'email', 'max:100', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'min:6', 'max:72', 'confirmed'],
             'role_id' => ['required', Rule::in($allowedRoleIds)],
         ]);
 
@@ -84,7 +93,7 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         return redirect()
-            ->route('projects.index')
+            ->route('dashboard')
             ->with('success', 'Pendaftaran berhasil. Selamat datang, ' . $user->nama . '!');
     }
 

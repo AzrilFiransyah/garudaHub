@@ -37,20 +37,28 @@ class ProjectController extends Controller
     }
 
     /**
-     * Tampilkan form untuk memasang proyek baru.
+     * Tampilkan form untuk memasang proyek baru (khusus klien).
      */
-    public function create(): View
+    public function create(Request $request): View
     {
+        $user = $request->user();
+        $user->loadMissing('role');
+        abort_if($user->role?->nama_role !== 'client', 403, 'Hanya klien yang dapat memasang proyek.');
+
         $kategories = Kategori::orderBy('jenis_proyek')->get();
 
         return view('projects.create', compact('kategories'));
     }
 
     /**
-     * Simpan proyek baru ke database menggunakan Eloquent.
+     * Simpan proyek baru ke database menggunakan Eloquent (khusus klien).
      */
     public function store(Request $request): RedirectResponse
     {
+        $user = $request->user();
+        $user->loadMissing('role');
+        abort_if($user->role?->nama_role !== 'client', 403, 'Hanya klien yang dapat memasang proyek.');
+
         $validated = $request->validate([
             'judul' => ['required', 'string', 'max:200'],
             'deskripsi' => ['required', 'string', 'max:5000'],
@@ -60,21 +68,14 @@ class ProjectController extends Controller
             'batas_lelang' => ['required', 'date', 'after_or_equal:today'],
         ]);
 
-        // Gunakan user yang sedang login, atau fallback ke client dari seeder jika belum ada auth
-        $clientId = $request->user()?->id
-            ?? User::whereHas('role', fn ($q) => $q->where('nama_role', 'client'))->value('id')
-            ?? User::value('id');
-
-        abort_if($clientId === null, 422, 'Data client belum tersedia. Jalankan seeder terlebih dahulu.');
-
         Project::create([
             ...$validated,
             'status' => 'open',
-            'client_id' => $clientId,
+            'client_id' => $user->id,
         ]);
 
         return redirect()
-            ->route('projects.index')
+            ->route('dashboard')
             ->with('success', 'Proyek berhasil dipasang.');
     }
 

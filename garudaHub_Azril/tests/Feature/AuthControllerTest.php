@@ -29,7 +29,7 @@ class AuthControllerTest extends TestCase
             'password' => 'password123',
         ]);
 
-        $response->assertRedirect(route('projects.index'));
+        $response->assertRedirect(route('dashboard'));
         $this->assertAuthenticated();
     }
 
@@ -72,7 +72,7 @@ class AuthControllerTest extends TestCase
             'password_confirmation' => 'password123',
         ]);
 
-        $response->assertRedirect(route('projects.index'));
+        $response->assertRedirect(route('dashboard'));
         $this->assertAuthenticated();
         $this->assertDatabaseHas('users', [
             'email' => 'azril@garudahub.id',

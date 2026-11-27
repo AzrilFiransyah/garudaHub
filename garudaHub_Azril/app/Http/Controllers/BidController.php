@@ -20,7 +20,7 @@ class BidController extends Controller
 
         abort_if($user->role?->nama_role !== 'developer', 403, 'Hanya developer yang dapat mengajukan penawaran.');
 
-        if ($project->status !== 'open') {
+        if ($project->status !== 'open' || $project->batas_lelang?->lt(today())) {
             return redirect()
                 ->route('projects.show', $project)
                 ->with('error', 'Lelang sudah ditutup; penawaran tidak dapat diajukan.');
@@ -38,7 +38,7 @@ class BidController extends Controller
 
         $validated = $request->validate([
             'harga' => ['required', 'integer', 'min:1'],
-            'durasi' => ['required', 'integer', 'min:1'],
+            'durasi' => ['required', 'integer', 'min:1', 'max:3650'],
             'proposal' => ['required', 'string', 'max:5000'],
         ]);
 
