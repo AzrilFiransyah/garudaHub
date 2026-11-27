@@ -56,6 +56,12 @@ class AdminController extends Controller
                 ->with('error', 'Anda tidak dapat mengubah peran akun Anda sendiri.');
         }
 
+        if ($user->isPrimaryAdmin()) {
+            return redirect()
+                ->route('admin.index')
+                ->with('error', 'Admin utama tidak dapat diubah perannya.');
+        }
+
         $validated = $request->validate([
             'role_id' => ['required', 'exists:roles,id'],
         ]);
@@ -80,6 +86,12 @@ class AdminController extends Controller
             return redirect()
                 ->route('admin.index')
                 ->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
+        }
+
+        if ($user->isPrimaryAdmin()) {
+            return redirect()
+                ->route('admin.index')
+                ->with('error', 'Admin utama tidak dapat dihapus.');
         }
 
         DB::transaction(function () use ($user) {

@@ -25,11 +25,15 @@
                     @foreach ($users as $user)
                         @php
                             $isSelf = $user->id === auth()->id();
+                            $isPrimaryAdmin = $user->isPrimaryAdmin();
                         @endphp
                         <tr class="hover:bg-slate-50">
                             <td class="px-3 py-3 text-slate-500">{{ $user->id }}</td>
                             <td class="px-3 py-3 font-medium text-slate-900">
                                 {{ $user->nama }}
+                                @if ($isPrimaryAdmin)
+                                    <span class="ml-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Admin Utama</span>
+                                @endif
                                 @if ($isSelf)
                                     <span class="ml-1 text-xs font-normal text-slate-500">(akun Anda)</span>
                                 @endif
@@ -43,6 +47,8 @@
                             <td class="px-3 py-3">
                                 @if ($isSelf)
                                     <span class="text-xs text-slate-400">-</span>
+                                @elseif ($isPrimaryAdmin)
+                                    <span class="text-xs font-medium text-slate-400">Dilindungi</span>
                                 @else
                                     <div class="flex flex-wrap items-center gap-2">
                                         <form method="POST" action="{{ route('admin.users.role', $user) }}" class="m-0 inline-flex items-center gap-1.5">

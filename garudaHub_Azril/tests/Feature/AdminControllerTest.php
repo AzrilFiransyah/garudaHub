@@ -113,4 +113,38 @@ class AdminControllerTest extends TestCase
         $this->assertDatabaseMissing('projects', ['id' => $project->id]);
         $this->assertSame(0, Bid::where('project_id', $project->id)->count());
     }
+
+    public function test_secondary_admin_cannot_modify_or_delete_primary_admin(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $primaryAdmin = User::where('email', 'admin@garudahub.id')->firstOrFail();
+        $adminRole = Role::where('nama_role', 'admin')->firstOrFail();
+        $clientRole = Role::where('nama_role', 'client')->firstOrFail();
+
+        $secondaryAdmin = User::where('email', 'client@garudahub.id')->firstOrFail();
+        $secondaryAdmin->update(['role_id' => $adminRole->id]);
+
+        $this->actingAs($secondaryAdmin)
+            ->get(route('admin.index'))
+            ->assertStatus(200)
+            ->assertSee('Admin Utama')
+            ->assertSee('Dilindungi');
+
+        $this->actingAs($secondaryAdmin)
+            ->patch(route('admin.users.role', $primaryAdmin), ['role_id' => $clientRole->id])
+            ->assertRedirect(route('admin.index'))
+            ->assertSessionHas('error', 'Admin utama tidak dapat diubah perannya.');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $primaryAdmin->id,
+            'role_id' => $adminRole->id,
+        ]);
+
+        $this->actingAs($secondaryAdmin)
+            ->delete(route('admin.users.destroy', $primaryAdmin))
+            ->assertRedirect(route('admin.index'))
+            ->assertSessionHas('error', 'Admin utama tidak dapat dihapus.');
+
+        $this->assertDatabaseHas('users', ['id' => $primaryAdmin->id]);
+    }
 }

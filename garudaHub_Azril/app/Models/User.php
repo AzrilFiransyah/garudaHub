@@ -46,4 +46,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(Bid::class, 'developer_id');
     }
+
+    /**
+     * Cek apakah user ini adalah admin utama yang dilindungi.
+     */
+    public function isPrimaryAdmin(): bool
+    {
+        return $this->email === 'admin@garudahub.id';
+    }
 }
