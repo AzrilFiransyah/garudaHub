@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Garuda-Hub') - Platform Lelang Proyek IT</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-screen flex-col bg-slate-100 text-slate-800 antialiased">
     <header class="bg-slate-800 text-white shadow-sm">
@@ -16,7 +16,8 @@
             <a class="rounded-md px-3 py-1.5 text-sm text-slate-100 hover:bg-white/10" href="{{ route('projects.index') }}">
                 Daftar Proyek
             </a>
-
+            <!-- NIM: 252410102047 -->
+            <!-- Nama: Azril Firansyah Hillabi -->
             @auth
                 @php
                     $navRole = auth()->user()->role?->nama_role;
