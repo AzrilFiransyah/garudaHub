@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use App\Models\DeveloperRating;
 
 class ProjectController extends Controller
 {
@@ -82,23 +83,70 @@ class ProjectController extends Controller
     /**
      * Tampilkan detail proyek beserta daftar penawarannya.
      */
-    public function show(Request $request, Project $project): View
-    {
-        $project->load([
-            'kategori',
-            'client',
-            'bids' => fn ($query) => $query
-                ->with('developer')
-                ->orderByDesc('is_winner')
-                ->orderBy('harga')
-                ->orderBy('id'),
-        ]);
 
-        $user = $request->user();
-        $hasBid = $user
-            ? $project->bids->contains('developer_id', $user->id)
-            : false;
+    
+public function show(Request $request, Project $project): View
+{
+    $project->load([
+        'kategori',
+        'client',
+        'bids' => fn ($query) => $query
+            ->with('developer')
+            ->orderByDesc('is_winner')
+            ->orderBy('harga')
+            ->orderBy('id'),
+    ]);
 
-        return view('projects.show', compact('project', 'hasBid'));
+    $user = $request->user();
+
+    $hasBid = $user
+        ? $project->bids->contains('developer_id', $user->id)
+        : false;
+
+    // Cari bid yang menjadi pemenang.
+    $winningBid = $project->bids->firstWhere('is_winner', true);
+
+    $averageRating = 0;
+    $totalRatings = 0;
+    $existingRating = null;
+    $developerReviews = collect();
+
+    if ($winningBid) {
+        // Ambil rata-rata rating developer.
+        $ratingQuery = DeveloperRating::where(
+            'developer_id',
+            $winningBid->developer_id
+        );
+
+        $averageRating = (float) $ratingQuery->avg('rating');
+
+        // Ambil jumlah seluruh rating developer.
+        $totalRatings = (clone $ratingQuery)->count();
+
+        // Ambil maksimal 10 ulasan terbaru.
+        $developerReviews = DeveloperRating::with('client')
+            ->where('developer_id', $winningBid->developer_id)
+            ->latest()
+            ->take(10)
+            ->get();
+
+        // Ambil rating client untuk proyek ini.
+        if ($user && $user->id === $project->client_id) {
+            $existingRating = DeveloperRating::where('project_id', $project->id)
+                ->where('client_id', $user->id)
+                ->first();
+        }
     }
+
+    return view('projects.show', compact(
+        'project',
+        'hasBid',
+        'winningBid',
+        'averageRating',
+        'totalRatings',
+        'existingRating',
+        'developerReviews'
+    ));
+}
+
 }

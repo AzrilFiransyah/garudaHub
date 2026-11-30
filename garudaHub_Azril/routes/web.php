@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BidController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\DeveloperRatingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ProjectController::class, 'index'])->name('home');
@@ -34,6 +35,9 @@ Route::middleware('auth')->group(function () {
     Route::patch('/admin/users/{user}/role', [AdminController::class, 'updateRole'])->name('admin.users.role');
     Route::delete('/admin/users/{user}', [AdminController::class, 'destroyUser'])->name('admin.users.destroy');
     Route::delete('/admin/projects/{project}', [AdminController::class, 'destroyProject'])->name('admin.projects.destroy');
+
+    //rating
+    Route::post('/projects/{project}/ratings',[DeveloperRatingController::class, 'store'])->name('projects.ratings.store');
 });
 
 // Diletakkan setelah /projects/create agar 'create' tidak tertangkap sebagai {project}

@@ -110,6 +110,157 @@
     </div>
 
     {{-- Form Penawaran (khusus developer) --}}
+
+    {{-- Rating Developer --}}
+    @if ($winningBid)
+        <div class="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+            <h2 class="mb-4 text-lg font-semibold text-slate-900">
+                Rating Developer
+            </h2>
+
+            <div class="mb-5 rounded-lg bg-slate-50 p-4">
+                <p class="font-semibold text-slate-800">
+                    {{ $winningBid->developer?->nama ?? 'Developer' }}
+                </p>
+
+                <div class="mt-2 flex items-center gap-2">
+                    <span class="text-xl font-bold text-amber-500">
+                        {{ number_format($averageRating, 1) }}
+                    </span>
+
+                    <span class="text-amber-500">
+                        @for ($i = 1; $i <= 5; $i++)
+                            {{ $i <= round($averageRating) ? '★' : '☆' }}
+                        @endfor
+                    </span>
+
+                    <span class="text-sm text-slate-500">
+                        ({{ $totalRatings }} ulasan)
+                    </span>
+                </div>
+            </div>
+
+            {{-- Form hanya untuk client pemilik proyek --}}
+            @if ($isOwner && $project->status === 'closed')
+                <h3 class="mb-3 font-semibold text-slate-800">
+                    {{ $existingRating ? 'Perbarui Rating' : 'Berikan Rating' }}
+                </h3>
+
+                @if (session('success'))
+                    <div class="mb-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">
+                        {{ session('success') }}
+                    </div>
+                @endif
+
+                @if ($errors->any())
+                    <div class="mb-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
+                        @foreach ($errors->all() as $error)
+                            <p>{{ $error }}</p>
+                        @endforeach
+                    </div>
+                @endif
+
+                <form
+                    method="POST"
+                    action="{{ route('projects.ratings.store', $project) }}"
+                    class="space-y-4"
+                >
+                    @csrf
+
+                    <div>
+                        <label class="mb-2 block text-sm font-medium text-slate-700">
+                            Pilih Rating
+                        </label>
+
+                        <div class="flex flex-wrap gap-3">
+                            @for ($star = 1; $star <= 5; $star++)
+                                <label class="cursor-pointer">
+                                    <input
+                                        type="radio"
+                                        name="rating"
+                                        value="{{ $star }}"
+                                        class="peer sr-only"
+                                        @checked((int) old('rating', $existingRating?->rating) === $star)
+                                        required
+                                    >
+
+                                    <span class="inline-flex rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 transition peer-checked:border-amber-400 peer-checked:bg-amber-50 peer-checked:text-amber-700">
+                                        {{ $star }} ★
+                                    </span>
+                                </label>
+                            @endfor
+                        </div>
+
+                        @error('rating')
+                            <p class="mt-1 text-sm text-rose-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="review" class="mb-1 block text-sm font-medium text-slate-700">
+                            Ulasan (Opsional)
+                        </label>
+
+                        <textarea
+                            id="review"
+                            name="review"
+                            rows="4"
+                            maxlength="1000"
+                            placeholder="Bagikan pengalaman bekerja dengan developer ini..."
+                            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                        >{{ old('review', $existingRating?->review) }}</textarea>
+
+                        @error('review')
+                            <p class="mt-1 text-sm text-rose-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-teal-800"
+                    >
+                        {{ $existingRating ? 'Perbarui Rating' : 'Kirim Rating' }}
+                    </button>
+                </form>
+            @endif
+
+            {{-- Daftar ulasan --}}
+            <div class="mt-6 border-t border-slate-200 pt-5">
+                <h3 class="mb-3 font-semibold text-slate-800">
+                    Ulasan Pengguna
+                </h3>
+
+                @forelse ($developerReviews as $review)
+                    <div class="border-b border-slate-100 py-3 last:border-0">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <strong class="text-sm text-slate-800">
+                                {{ $review->client?->nama ?? 'Pengguna' }}
+                            </strong>
+
+                            <span class="text-amber-500">
+                                {{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}
+                            </span>
+                        </div>
+
+                        @if ($review->review)
+                            <p class="mt-2 whitespace-pre-line text-sm text-slate-600">
+                                {{ $review->review }}
+                            </p>
+                        @endif
+
+                        <p class="mt-1 text-xs text-slate-400">
+                            {{ $review->created_at->format('d M Y') }}
+                        </p>
+                    </div>
+                @empty
+                    <p class="text-sm text-slate-500">
+                        Belum ada ulasan untuk developer ini.
+                    </p>
+                @endforelse
+            </div>
+        </div>
+    @endif
+
     @if ($isDeveloper)
         <div class="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
             <h2 class="mb-3 text-lg font-semibold text-slate-900">Ajukan Penawaran</h2>

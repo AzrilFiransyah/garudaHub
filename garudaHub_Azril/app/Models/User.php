@@ -12,6 +12,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+
 class User extends Authenticatable
 {
     protected $fillable = [
@@ -47,9 +48,6 @@ class User extends Authenticatable
         return $this->hasMany(Bid::class, 'developer_id');
     }
 
-    /**
-     * Cek apakah user ini adalah admin utama yang dilindungi.
-     */
     public function isPrimaryAdmin(): bool
     {
         return $this->email === 'admin@garudahub.id';
